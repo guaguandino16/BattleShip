@@ -522,6 +522,8 @@ file(GLOB_RECURSE SSB64_SRC_WP      "decomp/src/wp/*.c"      "decomp/src/wp/*.h"
 # link error against a stale glob.
 file(GLOB_RECURSE SSB64_SRC_PORT CONFIGURE_DEPENDS "port/*.cpp" "port/*.c" "port/*.h")
 list(FILTER SSB64_SRC_PORT EXCLUDE REGEX "port/stubs/")
+# MURO Projection C code is compiled with the decomp (ssb64_game) on Windows only.
+list(FILTER SSB64_SRC_PORT EXCLUDE REGEX "port/muro/.*\\.c$")
 # RelocFileTable.{us,jp}.cpp both define gRelocFileTable — compile only the
 # selected version's table (the rest are siblings for the other version).
 list(FILTER SSB64_SRC_PORT EXCLUDE REGEX "port/resource/RelocFileTable\\.(us|jp)\\.cpp$")
@@ -729,6 +731,14 @@ add_library(ssb64_game OBJECT ${SSB64_DECOMP_SOURCES})
 # Port stub definitions (C code that satisfies N64 linker symbols)
 file(GLOB SSB64_STUBS "port/stubs/*.c")
 target_sources(ssb64_game PRIVATE ${SSB64_STUBS})
+
+# MURO Projection (port/muro): projector stage + external controller (Kinect).
+# Built into the game on desktop Windows, where mods can't reach engine data;
+# port/muro/muro_glue.cpp hooks it in by address.
+if (CMAKE_SYSTEM_NAME STREQUAL "Windows" AND NOT DISABLE_SCRIPTING)
+    target_sources(ssb64_game PRIVATE port/muro/mpmuro.c)
+    set_source_files_properties(port/muro/mpmuro.c PROPERTIES COMPILE_DEFINITIONS MURO_BUILTIN=1)
+endif()
 
 # Selectively include decomp libultra files that provide needed functionality.
 # These are pure C implementations that work on any platform.

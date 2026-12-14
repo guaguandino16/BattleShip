@@ -73,6 +73,9 @@ extern "C" void* mod_resolve_symbol(const char* symbol_name);
 extern "C" void* sScriptingBridgeAnchor = (void*)&ScriptGetFunction;
 extern "C" void* sModBridgeAnchorHook    = (void*)&mod_install_hook;
 extern "C" void* sModBridgeAnchorResolve = (void*)&mod_resolve_symbol;
+#if defined(_WIN32) && !defined(BATTLESHIP_UWP)
+extern "C" void muroStart(void); /* port/muro: MURO Projection, built in on Windows */
+#endif
 
 /* MSVC's WINDOWS_EXPORT_ALL_SYMBOLS pass exports global *functions* but
  * not most non-trivial global *data* objects, so engine globals like
@@ -1184,6 +1187,10 @@ static int PortInitImpl(int argc, char* argv[]) {
 			port_log("SSB64: TCC ScriptLoader threw — continuing without scripted mods: %s\n", e.what());
 		}
 	}
+#endif
+
+#if defined(_WIN32) && !defined(DISABLE_SCRIPTING) && !defined(BATTLESHIP_UWP)
+	muroStart();
 #endif
 
 	port_log("SSB64: init complete\n");
